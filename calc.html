@@ -1,0 +1,1375 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>吴万祥-货代智能计算器报价</title>
+    <style>
+        * { box-sizing: border-box; }
+        :root {
+            --primary: #007bff;
+            --primary-hover: #0056b3;
+            --success: #28a745;
+            --danger: #dc3545;
+            --danger-hover: #c82333;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --teal: #20c997;
+            --secondary: #6c757d;
+            --border: #ced4da;
+            --bg-light: #f8f9fa;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            margin: 20px;
+            background-color: #fafafa;
+            color: #333;
+        }
+        .module-container {
+            display: block;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        #calculatorModule .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        #calculatorModule h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        #calculatorModule .order-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        #calculatorModule .tab-btn {
+            padding: 6px 12px;
+            background: #e9ecef;
+            border: 1px solid var(--border);
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        #calculatorModule .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+        #calculatorModule .tab-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 6px;
+        }
+        #calculatorModule .transport-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        #calculatorModule table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        #calculatorModule th, #calculatorModule td {
+            border: 1px solid #ddd;
+            padding: 10px 6px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        #calculatorModule th { background-color: var(--bg-light); font-weight: bold; }
+        #calculatorModule input[type="number"],
+        #calculatorModule input[type="text"] {
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            min-width: 70px;
+        }
+        #calculatorModule input[type="number"] { width: 80px; }
+        #calculatorModule input[type="number"].small { width: 60px; }
+        #calculatorModule select {
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            min-width: 160px;
+        }
+        #calculatorModule button {
+            padding: 8px 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+        #calculatorModule button:hover { background: var(--primary-hover); }
+        #calculatorModule button.danger { background: var(--danger); }
+        #calculatorModule button.danger:hover { background: var(--danger-hover); }
+        #calculatorModule button.success { background: var(--success); }
+        #calculatorModule button.info { background: var(--info); }
+        #calculatorModule .remove-btn {
+            background: var(--danger);
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        #calculatorModule .remove-btn:hover { background: var(--danger-hover); }
+        #calculatorModule .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9f7fe;
+            border-left: 4px solid var(--primary);
+            border-radius: 4px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 16px;
+        }
+        #calculatorModule .quote-section {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: var(--bg-light);
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+        #calculatorModule .quote-section h3 {
+            margin-top: 0;
+            color: #495057;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+        #calculatorModule .quote-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        #calculatorModule .quote-row label {
+            white-space: nowrap;
+            font-weight: 500;
+            color: #444;
+        }
+        #calculatorModule .extra-fee-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 16px;
+            align-items: center;
+            margin-left: 4px;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            width: 100%;
+        }
+        #calculatorModule .extra-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8f9fc;
+            padding: 4px 10px 4px 6px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+        }
+        #calculatorModule .extra-item input[type="checkbox"] {
+            margin: 0;
+            width: 16px;
+            height: 16px;
+        }
+        #calculatorModule .extra-item label {
+            margin: 0;
+            font-weight: normal;
+            white-space: nowrap;
+        }
+        #calculatorModule .extra-item input[type="number"] {
+            width: 65px !important;
+            min-width: 55px;
+            padding: 4px 6px;
+            border-radius: 16px;
+            border: 1px solid #adb5bd;
+        }
+        #calculatorModule .custom-fees-container {
+            margin-top: 10px;
+            padding: 10px;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px dashed var(--info);
+        }
+        #calculatorModule .custom-fees-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        #calculatorModule .custom-fee-card {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #f8f9fc;
+            padding: 4px 8px 4px 6px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+        }
+        #calculatorModule .custom-fee-card input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+        #calculatorModule .custom-fee-card input[type="text"],
+        #calculatorModule .custom-fee-card input[type="number"] {
+            width: 80px;
+            padding: 4px 6px;
+            border: 1px solid #adb5bd;
+            border-radius: 16px;
+            font-size: 12px;
+        }
+        #calculatorModule .custom-fee-card input[type="number"] { width: 65px; }
+        #calculatorModule .custom-fee-card .remove-custom-fee {
+            background: var(--danger);
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            line-height: 1;
+            padding: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #calculatorModule .transit-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            background: #ffffff;
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid #dee2e6;
+        }
+        #calculatorModule .hint {
+            font-size: 12px;
+            color: #555;
+            margin-top: 30px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            width: 100%;
+            padding: 12px;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            border-left: 3px solid var(--secondary);
+        }
+        #calculatorModule .batch-input {
+            width: 100%;
+            height: 60px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: monospace;
+            resize: vertical;
+        }
+        #calculatorModule .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        #calculatorModule .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        #calculatorModule .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        #calculatorModule .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        #calculatorModule .close-modal {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #calculatorModule .modal-body {
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: var(--bg-light);
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        #calculatorModule .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        #calculatorModule .copy-btn {
+            background: var(--success);
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        #calculatorModule .export-btn { background: var(--teal); }
+        #calculatorModule .restore-btn {
+            background: var(--warning);
+            color: #212529;
+            padding: 4px 8px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+        @media (max-width: 768px) {
+            #calculatorModule table { display: block; overflow-x: auto; }
+            #calculatorModule .extra-item { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+    <div id="calculatorModule" class="module-container">
+        <div class="container">
+            <h2>货代计算器报价版</h2>
+            <div class="order-tabs" id="order-tabs"></div>
+            <div style="margin-bottom: 15px;">
+                <label for="batchInput">快速批量输入（每行输入：重量 长 宽 高，无需件数）：</label><br>
+                <textarea id="batchInput" class="batch-input" placeholder="示例：&#10;5.3 30 20 15&#10;6.8,40,25,20"></textarea><br>
+                <button onclick="parseBatchInput()" style="margin-top:6px;">解析并填充</button>
+            </div>
+            <div class="transport-row">
+                <div>
+                    <label for="country">目的国家：</label>
+                    <input type="text" id="country" placeholder="如：美国、德国" maxlength="50" oninput="updateOrderNameFromCountry()">
+                </div>
+                <div>
+                    <label for="method">运输方式：</label>
+                    <select id="method">
+                        <option value="5000" data-type="standard-express">UPS(红单)</option>
+                        <option value="5000" data-type="ups-blue">UPS蓝单</option>
+                        <option value="5000" data-type="standard-express">大陆UPS(红单)</option>
+                        <option value="5000" data-type="ups-blue">大陆UPS蓝单</option>
+                        <option value="5000" data-type="standard-express">HKUPS(红单)</option>
+                        <option value="5000" data-type="ups-blue">HKUPS蓝单</option>
+                        <option value="5000" data-type="standard-express">FEDEX（IP）</option>
+                        <option value="5000" data-type="standard-express">FEDEX（IE）</option>
+                        <option value="5000" data-type="standard-express">大陆FEDEX（IP）</option>
+                        <option value="5000" data-type="standard-express">大陆FEDEX（IE）</option>
+                        <option value="5000" data-type="standard-express">HK FEDEX（IP）</option>
+                        <option value="5000" data-type="standard-express">HK FEDEX（IE）</option>
+                        <option value="5000" data-type="standard-express">DHL</option>
+                        <option value="5000" data-type="standard-express">大陆DHL</option>
+                        <option value="5000" data-type="standard-express">HKDHL</option>
+                        <option value="6000">海运DDP</option>
+                        <option value="6000">空运DDP</option>
+                        <option value="6000">卡航DDP</option>
+                        <option value="6000">铁路DDP</option>
+                        <option value="6000">陆运DDP</option>
+                    </select>
+                </div>
+            </div>
+            <table id="cargoTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>件</th>
+                        <th>实重(kg)</th>
+                        <th>长(cm)</th>
+                        <th>宽(cm)</th>
+                        <th>高(cm)</th>
+                        <th>围长(cm)</th>
+                        <th>材积重(kg)</th>
+                        <th>计费重(kg)</th>
+                        <th>CBM(m³)</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="cargoBody"></tbody>
+            </table>
+            <div class="result" id="result">
+                总重：0.00 kg | 0件 结算重：0.00 kg | 总体积：0.000000 CBM
+            </div>
+            <div style="margin: 10px 0; display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-start;">
+                <button onclick="addRow()">+ 添加货物</button>
+                <button onclick="calculate()">计算</button>
+                <button onclick="clearAll()">清空</button>
+            </div>
+            <div class="quote-section">
+                <h3>📋 报价参数</h3>
+                <div class="quote-row">
+                    <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <label for="priceMode">计费方式：</label>
+                            <select id="priceMode" style="width:120px;">
+                                <option value="unit">单价(元/kg)</option>
+                                <option value="total">总价(元)</option>
+                                <option value="tiered">首重+续重(自定义单位)</option>
+                            </select>
+                        </div>
+                        <div id="unitPriceDiv" style="display: flex; align-items: center; gap: 6px;">
+                            <label for="unitPrice">单价（元/kg）：</label>
+                            <input type="number" id="unitPrice" step="0.01" placeholder="0.00" value="10" style="width:90px;">
+                        </div>
+                        <div id="totalPriceDiv" style="display: none; align-items: center; gap: 6px;">
+                            <label for="totalPrice">总价（元）：</label>
+                            <input type="number" id="totalPrice" step="0.01" placeholder="直接填总价" style="width:110px;">
+                        </div>
+                        <div id="tieredPriceDiv" style="display: none; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <div><label>首重(kg):</label><input type="number" id="firstWeight" step="0.01" value="1" style="width:60px;"></div>
+                            <div><label>首重价格(元):</label><input type="number" id="firstPrice" step="0.01" value="20" style="width:80px;"></div>
+                            <div><label>续重单位(kg):</label><input type="number" id="additionalUnit" step="0.01" value="1" style="width:60px;"></div>
+                            <div><label>续重单价(元/单位):</label><input type="number" id="additionalPrice" step="0.01" value="10" style="width:80px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="quote-row" style="flex-direction: column; align-items: stretch;">
+                    <div style="font-weight:500; margin-bottom:4px;">附加费（勾选并填写金额）</div>
+                    <div class="extra-fee-group">
+                        <div class="extra-item"><input type="checkbox" id="overLength"><label for="overLength">超长</label><input type="number" id="overLengthFee" step="0.01" placeholder="0.00" value="0"></div>
+                        <div class="extra-item"><input type="checkbox" id="overWeight"><label for="overWeight">超重</label><input type="number" id="overWeightFee" step="0.01" placeholder="0.00" value="0"></div>
+                        <div class="extra-item"><input type="checkbox" id="overGirth"><label for="overGirth">超围长</label><input type="number" id="overGirthFee" step="0.01" placeholder="0.00" value="0"></div>
+                        <div class="extra-item"><input type="checkbox" id="privateAddress"><label for="privateAddress">私人地址费</label><input type="number" id="privateAddressFee" step="0.01" placeholder="0.00" value="0"></div>
+                        <div class="extra-item"><input type="checkbox" id="customsClearance"><label for="customsClearance">报关费</label><input type="number" id="customsClearanceFee" step="0.01" placeholder="0.00" value="0"></div>
+                        <div class="extra-item"><input type="checkbox" id="deliveryFee"><label for="deliveryFee">派送费</label><input type="number" id="deliveryFeeAmount" step="0.01" placeholder="0.00" value="0"></div>
+                        <div class="extra-item"><input type="checkbox" id="handlingFee"><label for="handlingFee">操作费</label><input type="number" id="handlingFeeAmount" step="0.01" placeholder="0.00" value="0"></div>
+                    </div>
+                </div>
+                <div class="custom-fees-container" id="customFeesContainer">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                        <span style="font-weight:500;">自定义附加费 (紧凑卡片)</span>
+                        <button type="button" onclick="addCustomFee()" style="background:#17a2b8; padding:4px 10px;">+ 添加自定义</button>
+                    </div>
+                    <div id="customFeesList" class="custom-fees-grid"></div>
+                </div>
+                <div class="quote-row">
+                    <div class="transit-group">
+                        <label>参考时效：</label>
+                        <input type="text" id="transitDays" placeholder="如：5-8 或 7" style="width:80px;">
+                        <select id="transitType" style="min-width:140px;">
+                            <option value="">（无）</option>
+                            <option value="开船后{}天提取">开船后 X 天提取</option>
+                            <option value="起运后{}天提取">起运后 X 天提取</option>
+                            <option value="{}工作日">X 工作日</option>
+                            <option value="{}工作日提取">X 工作日提取</option>
+                            <option value="{}天">X 天</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+                    <button onclick="generateData()">生成数据</button>
+                    <button onclick="generateQuote()">生成报价</button>
+                    <button onclick="showHistory()" style="background:#6f42c1;">历史回顾</button>
+                    <button onclick="exportToExcel()" class="export-btn">导出Excel</button>
+                </div>
+            </div>
+            <div class="hint">
+                <strong>计费规则（2026新版）：</strong><br>
+                • <strong>标准快递渠道（红单/Fedex/DHL等共12项）：</strong><br>
+                &nbsp;&nbsp;– 材积重 = 长×宽×高 ÷ 5000<br>
+                &nbsp;&nbsp;– 单件计费重 = max(实重, 材积重)<br>
+                &nbsp;&nbsp;– 若单件 < 21kg → 向上取整至 <strong>0.5kg</strong><br>
+                &nbsp;&nbsp;– 若单件 ≥ 21kg → 向上取整至 <strong>1kg</strong><br>
+                &nbsp;&nbsp;– <strong>结算重 = 所有（取整后单件 × 数量）之和 → 若该总和 ≥21kg，则再向上取整为整数公斤；否则保持原值</strong><br>
+                • <strong>UPS蓝单 / 大陆UPS蓝单 / HKUPS蓝单：</strong><br>
+                &nbsp;&nbsp;– 材积重 = 长×宽×高 ÷ 5000<br>
+                &nbsp;&nbsp;– 单件计费重 = max(实重, 材积重)，<strong>向上取整为整数公斤</strong><br>
+                &nbsp;&nbsp;– 结算重 = Σ(取整后 × 数量)<br>
+                • <strong>所有DDP渠道（海运/空运/卡航/铁路/陆运）：</strong><br>
+                &nbsp;&nbsp;– 材积重 = 长×宽×高 ÷ 6000<br>
+                &nbsp;&nbsp;– 计费重 = max(实重, 材积重)，<strong>不取整</strong><br>
+                &nbsp;&nbsp;– 结算重 = 总重向上取整为<strong>整数公斤</strong><br>
+                • <strong>围长 = 两短边之和 × 2 + 最长边</strong>
+            </div>
+        </div>
+        <div id="outputModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header"><div class="modal-title" id="modalTitle">输出结果</div><button class="close-modal" onclick="closeModal()">×</button></div>
+                <div class="modal-body" id="modalBody"></div>
+                <div class="modal-footer">
+                    <button class="copy-btn" onclick="copyModalContent(event)">复制</button>
+                    <button onclick="closeModal()">关闭</button>
+                </div>
+            </div>
+        </div>
+        <div id="historyModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header"><div class="modal-title">今日操作历史</div><button class="close-modal" onclick="closeHistoryModal()">×</button></div>
+                <div class="modal-body" id="historyList" style="padding:0;"></div>
+                <div class="modal-footer"><button class="restore-btn" onclick="clearTodayHistory()">清除今日记录</button><button onclick="closeHistoryModal()">关闭</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let orders = [];
+        let currentOrderId = null;
+        let globalSettleWeight = 0;
+        let globalTotalPhysicalWeight = 0;
+        let globalTotalCBM = 0;
+        let globalTotalPieces = 0;
+
+        const getMethodSelect = () => document.getElementById('method');
+        const getPriceMode = () => document.getElementById('priceMode').value;
+
+        function updatePriceModeUI() {
+            const mode = getPriceMode();
+            document.getElementById('unitPriceDiv').style.display = mode === 'unit' ? 'flex' : 'none';
+            document.getElementById('totalPriceDiv').style.display = mode === 'total' ? 'flex' : 'none';
+            document.getElementById('tieredPriceDiv').style.display = mode === 'tiered' ? 'flex' : 'none';
+        }
+        document.getElementById('priceMode').addEventListener('change', updatePriceModeUI);
+        window.updatePriceModeUI = updatePriceModeUI;
+
+        function safeParseFloat(value, fallback = 0) {
+            const num = parseFloat(value);
+            return isNaN(num) || num < 0 ? fallback : num;
+        }
+
+        function calculateGirth(length, width, height) {
+            const sides = [length, width, height].map(x => parseFloat(x)).filter(x => !isNaN(x));
+            if (sides.length !== 3) return 0;
+            sides.sort((a, b) => a - b);
+            return (sides[0] + sides[1]) * 2 + sides[2];
+        }
+
+        function roundSingleChargeWeight(weight) {
+            return weight < 21 ? Math.ceil(weight * 2) / 2 : Math.ceil(weight);
+        }
+
+        function getMethodType(methodSelect) {
+            const selectedOption = methodSelect.options[methodSelect.selectedIndex];
+            return selectedOption.getAttribute('data-type') || '';
+        }
+
+        function isUpsBlue(methodSelect) { return getMethodType(methodSelect) === 'ups-blue'; }
+        function isStandardExpress(methodSelect) { return getMethodType(methodSelect) === 'standard-express'; }
+        function isDDPMethod(methodValue) { return methodValue === 6000; }
+
+        function getCurrentDateStr() {
+            const now = new Date();
+            return now.toISOString().split('T')[0];
+        }
+
+        function updateOrderNameFromCountry() {
+            const order = getCurrentOrder();
+            if (!order) return;
+            const country = document.getElementById('country').value.trim();
+            if (country) {
+                order.name = country;
+            } else {
+                const index = orders.findIndex(o => o.id === currentOrderId);
+                order.name = `订单${index + 1}`;
+            }
+            renderTabs();
+        }
+
+        function initOrders() {
+            const defaultOrder = createNewOrder();
+            orders.push(defaultOrder);
+            currentOrderId = defaultOrder.id;
+            renderTabs();
+            loadOrderToUI(defaultOrder);
+        }
+
+        function createNewOrder(name = null) {
+            return {
+                id: 'order_' + Date.now() + Math.random().toString(36).substr(2, 4),
+                name: name || `订单${orders.length + 1}`,
+                country: '',
+                methodIndex: 0,
+                cargo: [{
+                    qty: 1,
+                    weight: '',
+                    length: '',
+                    width: '',
+                    height: ''
+                }],
+                priceMode: 'unit',
+                unitPrice: '10',
+                totalPrice: '',
+                firstWeight: '1',
+                firstPrice: '20',
+                additionalUnit: '1',
+                additionalPrice: '10',
+                overLength: false, overLengthFee: '0',
+                overWeight: false, overWeightFee: '0',
+                overGirth: false, overGirthFee: '0',
+                privateAddress: false, privateAddressFee: '0',
+                customsClearance: false, customsClearanceFee: '0',
+                deliveryFee: false, deliveryFeeAmount: '0',
+                handlingFee: false, handlingFeeAmount: '0',
+                customFees: [],
+                transitDays: '',
+                transitType: '',
+                batchInputText: ''
+            };
+        }
+
+        function renderTabs() {
+            const tabsEl = document.getElementById('order-tabs');
+            tabsEl.innerHTML = '';
+            orders.forEach(order => {
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn' + (order.id === currentOrderId ? ' active' : '');
+                btn.textContent = order.name;
+                btn.onclick = () => switchOrder(order.id);
+                tabsEl.appendChild(btn);
+            });
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'tab-actions';
+            const addBtn = document.createElement('button');
+            addBtn.textContent = '+ 新订单';
+            addBtn.onclick = addNewOrder;
+            actionsDiv.appendChild(addBtn);
+            if (orders.length > 1) {
+                const delBtn = document.createElement('button');
+                delBtn.textContent = '× 删除';
+                delBtn.style.background = '#dc3545';
+                delBtn.onclick = deleteCurrentOrder;
+                actionsDiv.appendChild(delBtn);
+            }
+            tabsEl.appendChild(actionsDiv);
+        }
+
+        function addNewOrder() {
+            saveCurrentOrderToData();
+            const newOrder = createNewOrder();
+            orders.push(newOrder);
+            switchOrder(newOrder.id);
+        }
+
+        function deleteCurrentOrder() {
+            if (orders.length <= 1) {
+                alert('至少保留一个订单');
+                return;
+            }
+            if (!confirm('确定删除当前订单？')) return;
+            orders = orders.filter(o => o.id !== currentOrderId);
+            currentOrderId = orders[0].id;
+            renderTabs();
+            loadOrderToUI(getCurrentOrder());
+        }
+
+        function switchOrder(orderId) {
+            saveCurrentOrderToData();
+            currentOrderId = orderId;
+            renderTabs();
+            loadOrderToUI(getCurrentOrder());
+        }
+
+        function getCurrentOrder() {
+            return orders.find(o => o.id === currentOrderId);
+        }
+
+        function saveCurrentOrderToData() {
+            const order = getCurrentOrder();
+            if (!order) return;
+            order.country = document.getElementById('country').value;
+            order.methodIndex = document.getElementById('method').selectedIndex;
+            const rows = document.querySelectorAll('#cargoBody tr');
+            order.cargo = Array.from(rows).map(row => ({
+                qty: row.querySelector('.qty').value || '1',
+                weight: row.querySelector('.weight').value || '',
+                length: row.querySelector('.length').value || '',
+                width: row.querySelector('.width').value || '',
+                height: row.querySelector('.height').value || ''
+            }));
+            order.priceMode = document.getElementById('priceMode').value;
+            order.unitPrice = document.getElementById('unitPrice').value;
+            order.totalPrice = document.getElementById('totalPrice').value;
+            order.firstWeight = document.getElementById('firstWeight').value;
+            order.firstPrice = document.getElementById('firstPrice').value;
+            order.additionalUnit = document.getElementById('additionalUnit').value;
+            order.additionalPrice = document.getElementById('additionalPrice').value;
+            order.overLength = document.getElementById('overLength').checked;
+            order.overLengthFee = document.getElementById('overLengthFee').value;
+            order.overWeight = document.getElementById('overWeight').checked;
+            order.overWeightFee = document.getElementById('overWeightFee').value;
+            order.overGirth = document.getElementById('overGirth').checked;
+            order.overGirthFee = document.getElementById('overGirthFee').value;
+            order.privateAddress = document.getElementById('privateAddress').checked;
+            order.privateAddressFee = document.getElementById('privateAddressFee').value;
+            order.customsClearance = document.getElementById('customsClearance').checked;
+            order.customsClearanceFee = document.getElementById('customsClearanceFee').value;
+            order.deliveryFee = document.getElementById('deliveryFee').checked;
+            order.deliveryFeeAmount = document.getElementById('deliveryFeeAmount').value;
+            order.handlingFee = document.getElementById('handlingFee').checked;
+            order.handlingFeeAmount = document.getElementById('handlingFeeAmount').value;
+            order.customFees = getCustomFeesFromUI();
+            order.transitDays = document.getElementById('transitDays').value;
+            order.transitType = document.getElementById('transitType').value;
+            order.batchInputText = document.getElementById('batchInput').value;
+        }
+
+        function getCustomFeesFromUI() {
+            const fees = [];
+            document.querySelectorAll('.custom-fee-card').forEach(card => {
+                const chk = card.querySelector('.custom-fee-check');
+                const nameInput = card.querySelector('.custom-fee-name');
+                const amountInput = card.querySelector('.custom-fee-amount');
+                if (nameInput && amountInput) {
+                    fees.push({
+                        enabled: chk ? chk.checked : false,
+                        name: nameInput.value.trim() || '自定义',
+                        amount: amountInput.value
+                    });
+                }
+            });
+            return fees;
+        }
+
+        function renderCustomFees(fees) {
+            const grid = document.getElementById('customFeesList');
+            grid.innerHTML = '';
+            fees.forEach((fee, idx) => {
+                const card = document.createElement('div');
+                card.className = 'custom-fee-card';
+                card.innerHTML = `
+                    <input type="checkbox" class="custom-fee-check" ${fee.enabled ? 'checked' : ''}>
+                    <input type="text" class="custom-fee-name" value="${fee.name.replace(/"/g, '&quot;')}" placeholder="名称">
+                    <input type="number" class="custom-fee-amount" value="${fee.amount}" step="0.01" placeholder="金额">
+                    <button class="remove-custom-fee" onclick="removeCustomFee(this)">×</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.addCustomFee = function() {
+            const grid = document.getElementById('customFeesList');
+            const card = document.createElement('div');
+            card.className = 'custom-fee-card';
+            card.innerHTML = `
+                <input type="checkbox" class="custom-fee-check" checked>
+                <input type="text" class="custom-fee-name" value="新费用" placeholder="名称">
+                <input type="number" class="custom-fee-amount" value="0" step="0.01" placeholder="金额">
+                <button class="remove-custom-fee" onclick="removeCustomFee(this)">×</button>
+            `;
+            grid.appendChild(card);
+        };
+
+        window.removeCustomFee = function(btn) {
+            btn.closest('.custom-fee-card').remove();
+        };
+
+        function loadOrderToUI(order) {
+            document.getElementById('country').value = order.country || '';
+            if (order.country) {
+                order.name = order.country;
+            } else {
+                const index = orders.findIndex(o => o.id === order.id);
+                order.name = `订单${index + 1}`;
+            }
+            renderTabs();
+
+            document.getElementById('method').selectedIndex = order.methodIndex || 0;
+            const tbody = document.getElementById('cargoBody');
+            tbody.innerHTML = '';
+            order.cargo.forEach((item, idx) => {
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><input type="number" value="${item.qty}" min="1" class="qty"></td>
+                    <td><input type="number" step="0.1" class="weight" value="${item.weight}" placeholder="实重"></td>
+                    <td><input type="number" step="0.1" class="length" value="${item.length}" placeholder="长"></td>
+                    <td><input type="number" step="0.1" class="width" value="${item.width}" placeholder="宽"></td>
+                    <td><input type="number" step="0.1" class="height" value="${item.height}" placeholder="高"></td>
+                    <td class="girth">-</td>
+                    <td class="volWeight">-</td>
+                    <td class="chargeWeight">-</td>
+                    <td class="cbm">-</td>
+                    <td><button class="remove-btn" onclick="removeRow(this)">删除</button></td>
+                `;
+                tbody.appendChild(newRow);
+            });
+            tbody.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+            document.getElementById('priceMode').value = order.priceMode || 'unit';
+            updatePriceModeUI();
+            document.getElementById('unitPrice').value = order.unitPrice || '10';
+            document.getElementById('totalPrice').value = order.totalPrice || '';
+            document.getElementById('firstWeight').value = order.firstWeight || '1';
+            document.getElementById('firstPrice').value = order.firstPrice || '20';
+            document.getElementById('additionalUnit').value = order.additionalUnit || '1';
+            document.getElementById('additionalPrice').value = order.additionalPrice || '10';
+            document.getElementById('overLength').checked = order.overLength || false;
+            document.getElementById('overLengthFee').value = order.overLengthFee || '0';
+            document.getElementById('overWeight').checked = order.overWeight || false;
+            document.getElementById('overWeightFee').value = order.overWeightFee || '0';
+            document.getElementById('overGirth').checked = order.overGirth || false;
+            document.getElementById('overGirthFee').value = order.overGirthFee || '0';
+            document.getElementById('privateAddress').checked = order.privateAddress || false;
+            document.getElementById('privateAddressFee').value = order.privateAddressFee || '0';
+            document.getElementById('customsClearance').checked = order.customsClearance || false;
+            document.getElementById('customsClearanceFee').value = order.customsClearanceFee || '0';
+            document.getElementById('deliveryFee').checked = order.deliveryFee || false;
+            document.getElementById('deliveryFeeAmount').value = order.deliveryFeeAmount || '0';
+            document.getElementById('handlingFee').checked = order.handlingFee || false;
+            document.getElementById('handlingFeeAmount').value = order.handlingFeeAmount || '0';
+            renderCustomFees(order.customFees || []);
+            document.getElementById('transitDays').value = order.transitDays || '';
+            document.getElementById('transitType').value = order.transitType || '';
+            document.getElementById('batchInput').value = order.batchInputText || '';
+            calculate();
+        }
+
+        function getExtraFeesFromUI() {
+            const fees = [];
+            const feeConfigs = [
+                { id: 'overLength', feeId: 'overLengthFee', label: '超长' },
+                { id: 'overWeight', feeId: 'overWeightFee', label: '超重' },
+                { id: 'overGirth', feeId: 'overGirthFee', label: '超围长' },
+                { id: 'privateAddress', feeId: 'privateAddressFee', label: '私人地址费' },
+                { id: 'customsClearance', feeId: 'customsClearanceFee', label: '报关费' },
+                { id: 'deliveryFee', feeId: 'deliveryFeeAmount', label: '派送费' },
+                { id: 'handlingFee', feeId: 'handlingFeeAmount', label: '操作费' }
+            ];
+
+            feeConfigs.forEach(config => {
+                if (document.getElementById(config.id).checked) {
+                    const fee = safeParseFloat(document.getElementById(config.feeId).value, 0);
+                    if (fee !== 0) fees.push(`${config.label}:${fee.toFixed(2)}元`);
+                }
+            });
+
+            document.querySelectorAll('.custom-fee-card').forEach(card => {
+                const chk = card.querySelector('.custom-fee-check');
+                if (chk && chk.checked) {
+                    const name = card.querySelector('.custom-fee-name').value.trim() || '自定义';
+                    const amount = safeParseFloat(card.querySelector('.custom-fee-amount').value, 0);
+                    if (amount !== 0) fees.push(`${name}:${amount.toFixed(2)}元`);
+                }
+            });
+
+            return fees;
+        }
+
+        function getExtraFeesFromOrder(order) {
+            const fees = [];
+            const feeConfigs = [
+                { key: 'overLength', feeKey: 'overLengthFee', label: '超长费' },
+                { key: 'overWeight', feeKey: 'overWeightFee', label: '超重费' },
+                { key: 'overGirth', feeKey: 'overGirthFee', label: '超围长费' },
+                { key: 'privateAddress', feeKey: 'privateAddressFee', label: '私人地址费' },
+                { key: 'customsClearance', feeKey: 'customsClearanceFee', label: '报关费' },
+                { key: 'deliveryFee', feeKey: 'deliveryFeeAmount', label: '派送费' },
+                { key: 'handlingFee', feeKey: 'handlingFeeAmount', label: '操作费' }
+            ];
+
+            feeConfigs.forEach(config => {
+                if (order[config.key]) {
+                    const fee = safeParseFloat(order[config.feeKey], 0);
+                    if (fee !== 0) fees.push(`${config.label}: ${fee}元`);
+                }
+            });
+
+            if (order.customFees && order.customFees.length) {
+                order.customFees.forEach(f => { if (f.enabled) fees.push(`${f.name}: ${f.amount}元`); });
+            }
+
+            return fees;
+        }
+
+        function calculate() {
+            const methodSelect = getMethodSelect();
+            const method = parseInt(methodSelect.value, 10);
+            const upsBlueMode = isUpsBlue(methodSelect);
+            const standardExpressMode = isStandardExpress(methodSelect);
+            const ddpMode = isDDPMethod(method);
+
+            const rows = document.querySelectorAll('#cargoBody tr');
+            let totalPhysicalWeight = 0;
+            let totalUnroundedChargeableWeight = 0;
+            let totalCBM = 0;
+            let totalPieces = 0;
+
+            rows.forEach(row => {
+                const qty = Math.max(1, safeParseFloat(row.querySelector('.qty').value, 1));
+                const weight = safeParseFloat(row.querySelector('.weight').value, 0);
+                const length = safeParseFloat(row.querySelector('.length').value, 0);
+                const width = safeParseFloat(row.querySelector('.width').value, 0);
+                const height = safeParseFloat(row.querySelector('.height').value, 0);
+
+                const girth = calculateGirth(length, width, height);
+                const volWeight = (length * width * height) / method;
+                const cbm = (length * width * height) / 1000000;
+
+                totalPhysicalWeight += weight * qty;
+                totalPieces += qty;
+
+                let singleChargeWeight = Math.max(weight, volWeight);
+                if (upsBlueMode) {
+                    singleChargeWeight = Math.ceil(singleChargeWeight);
+                } else if (standardExpressMode) {
+                    singleChargeWeight = roundSingleChargeWeight(singleChargeWeight);
+                }
+
+                const totalChargeWeightForRow = singleChargeWeight * qty;
+                const totalCBMForRow = cbm * qty;
+
+                row.querySelector('.girth').textContent = girth.toFixed(1);
+                row.querySelector('.volWeight').textContent = volWeight.toFixed(4);
+                row.querySelector('.chargeWeight').textContent = totalChargeWeightForRow.toFixed(2);
+                row.querySelector('.cbm').textContent = totalCBMForRow.toFixed(6);
+
+                totalUnroundedChargeableWeight += totalChargeWeightForRow;
+                totalCBM += totalCBMForRow;
+            });
+
+            let settleWeight = totalUnroundedChargeableWeight;
+            if ((standardExpressMode && settleWeight >= 21) || ddpMode) {
+                settleWeight = Math.ceil(totalUnroundedChargeableWeight);
+            }
+
+            globalSettleWeight = settleWeight;
+            globalTotalPhysicalWeight = totalPhysicalWeight;
+            globalTotalCBM = totalCBM;
+            globalTotalPieces = totalPieces;
+
+            document.getElementById('result').innerHTML =
+                `总重：${totalPhysicalWeight.toFixed(2)} kg | ${totalPieces}件 结算重：${settleWeight.toFixed(2)} kg | 总体积：${totalCBM.toFixed(6)} CBM`;
+        }
+
+        function addRow() {
+            const tbody = document.getElementById('cargoBody');
+            const nextIndex = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>${nextIndex}</td>
+                <td><input type="number" value="1" min="1" class="qty"></td>
+                <td><input type="number" step="0.1" class="weight" placeholder="实重"></td>
+                <td><input type="number" step="0.1" class="length" placeholder="长"></td>
+                <td><input type="number" step="0.1" class="width" placeholder="宽"></td>
+                <td><input type="number" step="0.1" class="height" placeholder="高"></td>
+                <td class="girth">-</td>
+                <td class="volWeight">-</td>
+                <td class="chargeWeight">-</td>
+                <td class="cbm">-</td>
+                <td><button class="remove-btn" onclick="removeRow(this)">删除</button></td>
+            `;
+            tbody.appendChild(newRow);
+            newRow.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+            calculate();
+            saveCurrentOrderToData();
+            updateRowNumbers();
+        }
+
+        function removeRow(button) {
+            const row = button.closest('tr');
+            if (document.querySelectorAll('#cargoBody tr').length > 1) {
+                row.remove();
+                calculate();
+                saveCurrentOrderToData();
+                updateRowNumbers();
+            } else {
+                alert("至少保留一行货物数据");
+            }
+        }
+
+        function updateRowNumbers() {
+            const rows = document.querySelectorAll('#cargoBody tr');
+            rows.forEach((row, index) => {
+                row.cells[0].textContent = index + 1;
+            });
+        }
+
+        function clearAll() {
+            const tbody = document.getElementById('cargoBody');
+            tbody.innerHTML = '';
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>1</td>
+                <td><input type="number" value="1" min="1" class="qty"></td>
+                <td><input type="number" step="0.1" class="weight" placeholder="实重"></td>
+                <td><input type="number" step="0.1" class="length" placeholder="长"></td>
+                <td><input type="number" step="0.1" class="width" placeholder="宽"></td>
+                <td><input type="number" step="0.1" class="height" placeholder="高"></td>
+                <td class="girth">-</td>
+                <td class="volWeight">-</td>
+                <td class="chargeWeight">-</td>
+                <td class="cbm">-</td>
+                <td><button class="remove-btn" onclick="removeRow(this)">删除</button></td>
+            `;
+            tbody.appendChild(newRow);
+            newRow.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', calculate);
+            });
+            calculate();
+            saveCurrentOrderToData();
+        }
+
+        function parseBatchInput() {
+            const text = document.getElementById('batchInput').value.trim();
+            if (!text) { alert("请输入货物数据"); return; }
+            const lines = text.split(/\r?\n/);
+            const validRows = [];
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+                let cleanLine = trimmed.replace(/[，；]/g, ',').replace(/([+-]?\d+(?:\.\d+)?)\s*(?:kg|g|cm|m|mm|件|pcs|个|箱|包)/gi, '$1').replace(/[^0-9\s.,\-+]/g, ' ').replace(/\s+/g, ' ').trim();
+                let parts = cleanLine.includes(',') ? cleanLine.split(',').map(p => p.trim()).filter(p => p !== '') : cleanLine.split(/\s+/).filter(p => p !== '');
+                let numbers = parts.map(p => { const n = parseFloat(p); return isNaN(n) ? null : n; }).filter(n => n !== null && n >= 0);
+                if (numbers.length >= 4) {
+                    const lastFour = numbers.slice(-4);
+                    const [weight, length, width, height] = lastFour;
+                    if (weight >= 0 && length >= 0 && width >= 0 && height >= 0) {
+                        validRows.push({ weight, length, width, height });
+                    }
+                }
+            }
+            if (validRows.length === 0) { alert("未识别到有效数据。请确保每行包含4个数字（重量, 长, 宽, 高）"); return; }
+            const tbody = document.getElementById('cargoBody');
+            tbody.innerHTML = '';
+            validRows.forEach((rowData, index) => {
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><input type="number" value="1" min="1" class="qty"></td>
+                    <td><input type="number" step="0.1" class="weight" value="${rowData.weight}"></td>
+                    <td><input type="number" step="0.1" class="length" value="${rowData.length}"></td>
+                    <td><input type="number" step="0.1" class="width" value="${rowData.width}"></td>
+                    <td><input type="number" step="0.1" class="height" value="${rowData.height}"></td>
+                    <td class="girth">-</td>
+                    <td class="volWeight">-</td>
+                    <td class="chargeWeight">-</td>
+                    <td class="cbm">-</td>
+                    <td><button class="remove-btn" onclick="removeRow(this)">删除</button></td>
+                `;
+                tbody.appendChild(newRow);
+            });
+            tbody.querySelectorAll('input').forEach(input => input.addEventListener('input', calculate));
+            calculate();
+            saveCurrentOrderToData();
+            saveRecord('parse', '', getCurrentOrder().name);
+        }
+
+        function saveRecord(type, quoteText = '', orderName = '') {
+            try {
+                const dateKey = getCurrentDateStr();
+                const record = {
+                    timestamp: new Date().toISOString(),
+                    type: type,
+                    orderName: orderName,
+                    cargoData: getCargoData(),
+                    quoteParams: getQuoteParams(),
+                    quoteText: quoteText,
+                    orderData: JSON.parse(JSON.stringify(getCurrentOrder()))
+                };
+                let todayRecords = JSON.parse(localStorage.getItem(`history_${dateKey}`) || '[]');
+                todayRecords.push(record);
+                localStorage.setItem(`history_${dateKey}`, JSON.stringify(todayRecords));
+            } catch (e) { console.warn('保存历史记录失败:', e); }
+        }
+
+        function getCargoData() {
+            const rows = [];
+            document.querySelectorAll('#cargoBody tr').forEach(row => {
+                rows.push({
+                    qty: row.querySelector('.qty').value,
+                    weight: row.querySelector('.weight').value,
+                    length: row.querySelector('.length').value,
+                    width: row.querySelector('.width').value,
+                    height: row.querySelector('.height').value
+                });
+            });
+            return rows;
+        }
+
+        function getQuoteParams() {
+            return {
+                country: document.getElementById('country').value,
+                methodIndex: document.getElementById('method').selectedIndex,
+                priceMode: document.getElementById('priceMode').value,
+                unitPrice: document.getElementById('unitPrice').value,
+                totalPrice: document.getElementById('totalPrice').value,
+                firstWeight: document.getElementById('firstWeight').value,
+                firstPrice: document.getElementById('firstPrice').value,
+                additionalUnit: document.getElementById('additionalUnit').value,
+                additionalPrice: document.getElementById('additionalPrice').value,
+                overLength: document.getElementById('overLength').checked,
+                overLengthFee: document.getElementById('overLengthFee').value,
+                overWeight: document.getElementById('overWeight').checked,
+                overWeightFee: document.getElementById('overWeightFee').value,
+                overGirth: document.getElementById('overGirth').checked,
+                overGirthFee: document.getElementById('overGirthFee').value,
+                privateAddress: document.getElementById('privateAddress').checked,
+                privateAddressFee: document.getElementById('privateAddressFee').value,
+                customsClearance: document.getElementById('customsClearance').checked,
+                customsClearanceFee: document.getElementById('customsClearanceFee').value,
+                deliveryFee: document.getElementById('deliveryFee').checked,
+                deliveryFeeAmount: document.getElementById('deliveryFeeAmount').value,
+                handlingFee: document.getElementById('handlingFee').checked,
+                handlingFeeAmount: document.getElementById('handlingFeeAmount').value,
+                customFees: getCustomFeesFromUI(),
+                transitDays: document.getElementById('transitDays').value,
+                transitType: document.getElementById('transitType').value
+            };
+        }
+
+        function showModal(title, content) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = content;
+            document.getElementById('outputModal').style.display = 'block';
+        }
+        function closeModal() { document.getElementById('outputModal').style.display = 'none'; }
+
+        window.copyModalContent = function(ev) {
+            const text = document.getElementById('modalBody').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = ev.target;
+                const originalText = btn.textContent;
+                btn.textContent = '已复制';
+                setTimeout(() => btn.textContent = originalText, 1500);
+            }).catch(() => {
+                alert('复制失败，请手动选择文本复制');
+            });
+        };
+
+        function generateData() {
+            const rows = document.querySelectorAll('#cargoBody tr');
+            let lines = [];
+            lines.push("#\t件\t实重(kg)\t长(cm)\t宽(cm)\t高(cm)\t围长(cm)\t材积重(kg)\t计费重(kg)\tCBM(m³)");
+            rows.forEach(row => {
+                const idx = row.cells[0].textContent;
+                const qty = row.querySelector('.qty').value;
+                const weight = row.querySelector('.weight').value;
+                const length = row.querySelector('.length').value;
+                const width = row.querySelector('.width').value;
+                const height = row.querySelector('.height').value;
+                const girth = row.querySelector('.girth').textContent;
+                const volWeight = row.querySelector('.volWeight').textContent;
+                const chargeWeight = row.querySelector('.chargeWeight').textContent;
+                const cbm = row.querySelector('.cbm').textContent;
+                lines.push(`${idx}\t${qty}\t${weight}\t${length}\t${width}\t${height}\t${girth}\t${volWeight}\t${chargeWeight}\t${cbm}`);
+            });
+            lines.push(`总重（物理）：${globalTotalPhysicalWeight.toFixed(2)} kg | 结算重：${globalSettleWeight.toFixed(2)} kg | 总体积：${globalTotalCBM.toFixed(6)} CBM`);
+            const dataText = lines.join('\n');
+            showModal('生成的数据', dataText);
+        }
+
+        function generateQuote() {
+            const country = document.getElementById('country').value.trim() || '[未填写]';
+            const settleWeight = globalSettleWeight;
+            const pieces = globalTotalPieces;
+            const methodText = getMethodSelect().options[getMethodSelect().selectedIndex].text;
+            const daysInput = document.getElementById('transitDays').value.trim();
+            const typeValue = document.getElementById('transitType').value;
+            let transitTimeStr = '[未填写]';
+            if (daysInput === '' && typeValue === '') transitTimeStr = '[未填写]';
+            else if (typeValue === '') transitTimeStr = daysInput || '[未填写]';
+            else transitTimeStr = typeValue.replace('{}', daysInput || 'X');
+
+            let freight = 0;
+            const mode = getPriceMode();
+            const unitPrice = safeParseFloat(document.getElementById('unitPrice').value, 0);
+            const totalPrice = safeParseFloat(document.getElementById('totalPrice').value, 0);
+            const firstWeight = safeParseFloat(document.getElementById('firstWeight').value, 1);
+            const firstPrice = safeParseFloat(document.getElementById('firstPrice').value, 0);
+            const additionalUnit = safeParseFloat(document.getElementById('additionalUnit').value, 1);
+            const additionalPrice = safeParseFloat(document.getElementById('additionalPrice').value, 0);
+
+            if (mode === 'unit') {
+                freight = settleWeight * unitPrice;
+            } else if (mode === 'total') {
+                freight = totalPrice;
+            } else if (mode === 'tiered') {
+                if (settleWeight <= firstWeight) {
+                    freight = firstPrice;
+                } else {
+                    const extraWeight = settleWeight - firstWeight;
+                    const units = Math.ceil(extraWeight / additionalUnit);
+                    freight = firstPrice + units * additionalPrice;
+                }
+            }
+
+            const extraFees = getExtraFeesFromUI();
+
+            let quoteLines = [];
+            quoteLines.push(`${country}：${pieces}件结算重${settleWeight.toFixed(2)}kg`);
+            if (mode === 'unit') {
+                quoteLines.push(`${methodText}：${unitPrice.toFixed(2)}元/kg`);
+                quoteLines.push(`运费：${freight.toFixed(2)}元`);
+            } else if (mode === 'total') {
+                quoteLines.push(`${methodText}：${freight.toFixed(2)}元`);
+            } else if (mode === 'tiered') {
+                quoteLines.push(`${methodText}：首重${firstWeight}kg ${firstPrice}元，续重每${additionalUnit}kg ${additionalPrice}元`);
+                quoteLines.push(`运费：${freight.toFixed(2)}元`);
+            }
+            if (extraFees.length > 0) {
+                quoteLines.push(`附加费：${extraFees.join(' ')}`);
+            }
+            quoteLines.push(`参考时效：${transitTimeStr}`);
+
+            const quoteText = quoteLines.join('\n');
+            showModal('生成的报价', quoteText);
+            saveRecord('quote', quoteText, getCurrentOrder().name);
+        }
+
+        function showHistory() {
+            const dateStr = getCurrentDateStr();
+            const records = JSON.parse(localStorage.getItem(`history_${dateStr}`) || '[]');
+            const listEl = document.getElementById('historyList');
+            const titleEl = document.querySelector('#historyModal .modal-title');
+            titleEl.textContent = `今日操作历史（${dateStr}）`;
+            if (records.length === 0) {
+                listEl.innerHTML = '<div style="padding:20px; text-align:center; color:#666;">今日暂无记录</div>';
+            } else {
+                let html = '';
+                records.forEach((record, index) => {
+                    const time = new Date(record.timestamp).toLocaleString('zh-CN');
+                    let preview = '[无内容]';
+                    if (record.quoteText) { const lines = record.quoteText.split('\n'); preview = lines.slice(0, 2).join(' | '); }
+                    else if (record.type === 'parse') preview = `解析了 ${record.cargoData.length} 条货物数据`;
+                    else if (record.type === 'export') preview = `导出了数据`;
+                    else if (record.type === 'import') preview = `导入了数据`;
+                    const orderTag = record.orderName ? `[${record.orderName}] ` : '';
+                    html += `<div style="padding:10px; border-bottom:1px solid #eee;"><div><strong>${orderTag}${time}</strong> <span style="font-size:12px; color:#666;">(${record.type})</span></div><div style="font-size:14px; margin-top:4px;">${preview}</div><div style="margin-top:8px;"><button class="restore-btn" onclick="restoreFromHistory(${index})">恢复此记录</button></div></div>`;
+                });
+                listEl.innerHTML = html;
+            }
+            document.getElementById('historyModal').style.display = 'block';
+        }
+
+        function restoreFromHistory(index) {
+            const dateStr = getCurrentDateStr();
+            const records = JSON.parse(localStorage.getItem(`history_${dateStr}`) || '[]');
+            if (index >= 0 && index < records.length) {
+                const record = records[index];
+                if (record.orderData) {
+                    const existingIndex = orders.findIndex(o => o.id === record.orderData.id);
+                    if (existingIndex >= 0) { orders[existingIndex] = record.orderData; currentOrderId = record.orderData.id; }
+                    else { orders.push(record.orderData); currentOrderId = record.orderData.id; }
+                    renderTabs();
+                    loadOrderToUI(getCurrentOrder());
+                    closeHistoryModal();
+                    alert('已从历史记录恢复订单数据');
+                } else { alert('该历史记录没有保存完整的订单数据，无法恢复'); }
+            }
+        }
+
+        function closeHistoryModal() { document.getElementById('historyModal').style.display = 'none'; }
+        function clearTodayHistory() { if (confirm('确定要清除今日所有记录吗？')) { const dateStr = getCurrentDateStr(); localStorage.removeItem(`history_${dateStr}`); showHistory(); } }
+
+        function exportToExcel() {
+            saveCurrentOrderToData();
+            let excelContent = "货代订单数据\n\n";
+            orders.forEach((order, orderIndex) => {
+                excelContent += `订单 ${orderIndex + 1}: ${order.name}\n`;
+                excelContent += `目的国家: ${order.country || '未填写'}\n`;
+                excelContent += `运输方式: ${getMethodSelect().options[order.methodIndex || 0].text}\n\n`;
+                excelContent += "货物列表:\n";
+                excelContent += "序号\t件\t实重(kg)\t长(cm)\t宽(cm)\t高(cm)\t围长(cm)\t材积重(kg)\t计费重(kg)\tCBM(m³)\n";
+                const methodSelect = getMethodSelect();
+                const method = parseInt(methodSelect.value, 10);
+                const upsBlueMode = isUpsBlue(methodSelect);
+                const standardExpressMode = isStandardExpress(methodSelect);
+                let orderTotalPhysicalWeight = 0, orderTotalChargeableWeight = 0, orderTotalCBM = 0;
+                order.cargo.forEach((item, idx) => {
+                    const qty = Math.max(1, safeParseFloat(item.qty, 1));
+                    const weight = safeParseFloat(item.weight, 0);
+                    const length = safeParseFloat(item.length, 0);
+                    const width = safeParseFloat(item.width, 0);
+                    const height = safeParseFloat(item.height, 0);
+                    const girth = calculateGirth(length, width, height);
+                    const volWeight = (length * width * height) / method;
+                    const cbm = (length * width * height) / 1000000;
+                    orderTotalPhysicalWeight += weight * qty;
+                    let singleChargeWeight = Math.max(weight, volWeight);
+                    if (upsBlueMode) singleChargeWeight = Math.ceil(singleChargeWeight);
+                    else if (standardExpressMode) singleChargeWeight = roundSingleChargeWeight(singleChargeWeight);
+                    const totalChargeWeightForRow = singleChargeWeight * qty;
+                    const totalCBMForRow = cbm * qty;
+                    orderTotalChargeableWeight += totalChargeWeightForRow;
+                    orderTotalCBM += totalCBMForRow;
+                    excelContent += `${idx + 1}\t${qty}\t${weight}\t${length}\t${width}\t${height}\t${girth.toFixed(1)}\t${volWeight.toFixed(4)}\t${totalChargeWeightForRow.toFixed(2)}\t${totalCBMForRow.toFixed(6)}\n`;
+                });
+                excelContent += `\n订单总计:\n总重: ${orderTotalPhysicalWeight.toFixed(2)} kg\n结算重: ${orderTotalChargeableWeight.toFixed(2)} kg\n总体积: ${orderTotalCBM.toFixed(6)} CBM\n\n`;
+                excelContent += "报价参数:\n";
+                excelContent += `计费方式: ${order.priceMode}\n`;
+                if (order.priceMode === 'unit') excelContent += `单价: ${order.unitPrice} 元/kg\n`;
+                else if (order.priceMode === 'total') excelContent += `总价: ${order.totalPrice} 元\n`;
+                else if (order.priceMode === 'tiered') excelContent += `首重: ${order.firstWeight}kg ${order.firstPrice}元, 续重每${order.additionalUnit}kg ${order.additionalPrice}元\n`;
+                const extraFees = getExtraFeesFromOrder(order);
+                if (extraFees.length > 0) excelContent += `附加费: ${extraFees.join(', ')}\n`;
+                if (order.transitDays || order.transitType) {
+                    let transitTimeStr = order.transitType ? order.transitType.replace('{}', order.transitDays || 'X') : (order.transitDays || '');
+                    excelContent += `参考时效: ${transitTimeStr}\n`;
+                }
+                excelContent += "\n" + "=".repeat(50) + "\n\n";
+            });
+            const blob = new Blob([excelContent], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const date = new Date();
+            const filename = `货代订单数据_${date.getFullYear()}${(date.getMonth()+1).toString().padStart(2,'0')}${date.getDate().toString().padStart(2,'0')}.xls`;
+            a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+            saveRecord('export', `导出 ${orders.length} 个订单到Excel`, getCurrentOrder().name);
+        }
+
+
+        window.onclick = function(event) {
+            const modal1 = document.getElementById('outputModal');
+            const modal2 = document.getElementById('historyModal');
+            if (event.target === modal1) closeModal();
+            if (event.target === modal2) closeHistoryModal();
+        };
+
+        // ========== 初始化 ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            initOrders();
+        });
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(() => {
+                if (typeof initOrders === 'function') initOrders();
+            }, 100);
+        }
+    </script>
+</body>
+</html>
